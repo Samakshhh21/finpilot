@@ -9,6 +9,7 @@ import com.example.finpilot.exception.AccountNotActiveException;
 import com.example.finpilot.exception.InvalidPaginationException;
 import com.example.finpilot.repository.AccountRepository;
 import com.example.finpilot.repository.FinancialTransactionRepository;
+import com.example.finpilot.repository.FinancialTransactionSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -147,14 +148,11 @@ public class TransactionService {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        return transactionRepository.searchTransactions(
-                accountId,
-                type,
-                category,
-                fromDate,
-                toDate,
-                minAmount,
-                maxAmount,
+        return transactionRepository.findAll(
+                FinancialTransactionSpecification.search(
+                        accountId, type, category,
+                        fromDate, toDate, minAmount, maxAmount
+                ),
                 pageable
         ).map(this::mapToResponse);
     }

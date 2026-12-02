@@ -39,8 +39,8 @@ public class TransactionController {
     }
 
 
-    @GetMapping
-    public ResponseEntity<Page<TransactionResponse>> getTransactionHistory(
+   /* @GetMapping
+     public ResponseEntity<Page<TransactionResponse>> getTransactionHistory(
 
             @RequestParam Long accountId,
 
@@ -59,7 +59,7 @@ public class TransactionController {
                 );
 
         return ResponseEntity.ok(response);
-    }
+    } */
 
 
     @GetMapping
