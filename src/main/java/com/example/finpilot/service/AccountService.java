@@ -64,12 +64,21 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public AccountDetailsResponse getAccountDetails(Long accountId) {
+    public AccountDetailsResponse getAccountDetails(
+            Long accountId,
+            Long authenticatedUserId) {
 
         Account account = accountRepository.findByIdWithUser(accountId)
                 .orElseThrow(() ->
                         new AccountNotFoundException("Account not found")
                 );
+
+        // Verify that the authenticated user owns this account
+        if (!account.getUser().getId().equals(authenticatedUserId)) {
+            // Return the same 404 as a nonexistent account.
+            // This avoids revealing whether another user's account exists.
+            throw new AccountNotFoundException("Account not found");
+        }
 
         UserSummaryResponse userResponse = new UserSummaryResponse(
                 account.getUser().getId(),

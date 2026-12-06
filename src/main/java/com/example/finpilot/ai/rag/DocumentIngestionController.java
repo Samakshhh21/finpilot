@@ -16,14 +16,13 @@ public class DocumentIngestionController {
     }
 
     @PostMapping("/ingest")
-    public String ingest(
+    public DocumentIngestionResponse ingest(
             @Valid @RequestBody DocumentIngestionRequest request) {
 
-        int chunks = ingestionService.ingest(
+        return ingestionService.ingest(
+                request.documentId(),
                 request.content(),
                 request.source()
         );
-
-        return "Successfully ingested " + chunks + " chunks";
     }
 }

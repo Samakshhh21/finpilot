@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,10 +27,14 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(
-            @Valid @RequestBody AccountRequest request) {
+            @Valid @RequestBody AccountRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        // Extract authenticated user's ID from JWT
+        Long authenticatedUserId = Long.valueOf(jwt.getSubject());
 
         Account account = accountService.createAccount(
-                request.getUserId(),
+                authenticatedUserId,
                 request.getCurrency()
         );
 
@@ -45,13 +51,15 @@ public class AccountController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
-
     @GetMapping("/{id}")
     public ResponseEntity<AccountDetailsResponse> getAccountDetails(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long authenticatedUserId = Long.valueOf(jwt.getSubject());
 
         AccountDetailsResponse response =
-                accountService.getAccountDetails(id);
+                accountService.getAccountDetails(id, authenticatedUserId);
 
         return ResponseEntity.ok(response);
     }

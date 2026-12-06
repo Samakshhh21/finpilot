@@ -25,11 +25,23 @@ public class DocumentIngestionService {
         this.vectorStore = vectorStore;
     }
 
-    public int ingest(String content, String source) {
+    public DocumentIngestionResponse ingest(
+            String documentId,
+            String content,
+            String source) {
+
+        String resolvedDocumentId = documentId == null
+                || documentId.isBlank()
+                ? java.util.UUID.randomUUID().toString()
+                : documentId;
 
         Document document = Document.builder()
                 .text(content)
-                .metadata(Map.of("source", source))
+                .metadata(Map.of(
+                        "documentId", resolvedDocumentId,
+                        "source", source,
+                        "version", 1
+                ))
                 .build();
 
         List<Document> chunks =
@@ -37,6 +49,11 @@ public class DocumentIngestionService {
 
         vectorStore.add(chunks);
 
-        return chunks.size();
+        return new DocumentIngestionResponse(
+                resolvedDocumentId,
+                source,
+                chunks.size(),
+                "Document ingested successfully"
+        );
     }
 }
