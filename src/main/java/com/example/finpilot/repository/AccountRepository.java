@@ -50,4 +50,6 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
             @Param("accountIds") Collection<Long> accountIds
     );
 
+    List<Account> findAllByUser_Id(Long userId);
+
 }

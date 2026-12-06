@@ -1,6 +1,8 @@
 package com.example.finpilot.ai.rag;
 
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,8 +18,15 @@ public class RagQuestionAnswerController {
 
     @PostMapping("/ask")
     public RagAnswerResponse ask(
-            @Valid @RequestBody DocumentRetrievalRequest request) {
+            @Valid @RequestBody DocumentRetrievalRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        return answerService.answer(request.question());
+        Long authenticatedUserId =
+                Long.valueOf(jwt.getSubject());
+
+        return answerService.answer(
+                request.question(),
+                authenticatedUserId
+        );
     }
 }

@@ -41,10 +41,13 @@ public class SecurityConfig {
                                 "/api/auth/login"
                         ).permitAll()
 
-                      //  .anyRequest().authenticated()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/ai/rag/ask"
+                        ).authenticated()
+
                         .anyRequest().permitAll()
                 )
-
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(Customizer.withDefaults())
                 );
